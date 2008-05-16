@@ -1,0 +1,113 @@
+/**
+ * $Id: SessionBuilderTest.java,v 1.1.2.3 2008/04/27 20:21:18 karchie Exp $
+ * Copyright (c) 2007 Washington University
+ */
+package org.nrg.session;
+
+import static org.junit.Assert.*;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.Writer;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import org.junit.Test;
+import org.nrg.attr.ExtAttrValue;
+import org.nrg.session.SessionBuilder.MultipleSessionException;
+import org.nrg.xdat.bean.XnatImagesessiondataBean;
+import org.nrg.xdat.bean.base.BaseElement;
+
+/**
+ * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ *
+ */
+public class SessionBuilderTest {
+  private static class DummyBean extends BaseElement {
+    private String element;
+    public DummyBean(final String element) { this.element = element; }
+    public final String getSchemaElementName() { return element; }
+    public final void toXML(final Writer writer, boolean prettyPrint) {}
+  }
+  
+  /**
+   * Test method for {@link org.nrg.session.SessionBuilder#setValues(org.nrg.xdat.bean.base.BaseElement, java.util.Collection, java.util.Map, java.lang.String[])}.
+   */
+  @Test
+  public final void testSetValuesBaseElementCollectionOfExtAttrValueMapOfStringBeanBuilderStringArray() {
+    final Map<String,BaseElement> subbeans = new HashMap<String,BaseElement>();
+    final Map<String,String> values = new HashMap<String,String>();
+    
+    final BaseElement bean = new DummyBean("base") {
+      public void setReferenceField(final String xmlPath, final BaseElement s) {
+	subbeans.put(xmlPath, s);
+      }
+      public void setDataField(final String xmlPath, final String value) {
+	values.put(xmlPath, value);
+      }
+    };
+    
+    final Map<String,BeanBuilder> builders = new HashMap<String,BeanBuilder>();
+    builders.put("textValue", new BeanBuilder() {
+      public Collection<BaseElement> buildBeans(final ExtAttrValue value) {
+	final Collection<BaseElement> beans = new ArrayList<BaseElement>(1);
+	beans.add(new DummyBean(value.getName() + ":" + value.getText()));
+	return beans;
+      }
+    });
+    builders.put("attrFoo", new BeanBuilder() {
+      public Collection<BaseElement> buildBeans(final ExtAttrValue value) {
+	final List<BaseElement> beans = new ArrayList<BaseElement>(1);
+	beans.add(new DummyBean("foo:" + value.getAttrValue("foo")));
+	return beans;
+      }
+    });
+    
+    final Set<ExtAttrValue> attrs = new LinkedHashSet<ExtAttrValue>();
+    attrs.add(new ExtAttrValue("textValue", "bar"));
+    final ExtAttrValue fooVal = new ExtAttrValue("attrFoo");
+    fooVal.addAttr("foo", "baz");
+    attrs.add(fooVal);
+    attrs.add(new ExtAttrValue("ack", "thpthpppt"));
+    attrs.add(new ExtAttrValue("skipme", "please"));
+    
+    final List<Collection<ExtAttrValue>> skipped = new LinkedList<Collection<ExtAttrValue>>();;
+    
+    final SessionBuilder sb = new SessionBuilder("desc", new File("/dev/null")) {
+      public final XnatImagesessiondataBean build() {
+	skipped.add(setValues(bean, attrs, builders, "skipme"));
+	return null;
+      }
+    };
+    try {
+      sb.build();
+    } catch (IOException e) {
+      fail(e.getMessage());
+    } catch (MultipleSessionException e) {
+      fail(e.getMessage());
+    }
+    
+    assertEquals(1, skipped.size());
+    assertEquals(1, skipped.get(0).size());
+    for (final ExtAttrValue val : skipped.get(0)) {
+      assertEquals("skipme", val.getName());
+      assertEquals("please", val.getText());
+    }
+    
+    assertEquals(1, values.size());
+    assertTrue(values.containsKey("ack"));
+    assertEquals("thpthpppt", values.get("ack"));
+    
+    assertEquals(2, subbeans.size());
+    assertTrue(subbeans.containsKey("textValue"));
+    assertEquals("textValue:bar", subbeans.get("textValue").getSchemaElementName());
+    assertTrue(subbeans.containsKey("attrFoo"));
+    assertEquals("foo:baz", subbeans.get("attrFoo").getSchemaElementName());
+  }
+}
