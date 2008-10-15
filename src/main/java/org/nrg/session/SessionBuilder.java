@@ -77,7 +77,7 @@ public abstract class SessionBuilder implements Runnable {
   
   protected abstract XnatImagesessiondataBean build() throws IOException,MultipleSessionException;
 
-  protected final Collection<ExtAttrValue> setValues(final BaseElement data,
+  public final static Collection<ExtAttrValue> setValues(final BaseElement data,
       final Collection<ExtAttrValue> values, final String...skipa) {
     return setValues(data, values, null, skipa);
   }
@@ -90,8 +90,9 @@ public abstract class SessionBuilder implements Runnable {
    * @param skipa Attributes to be skipped; these are usually handled explicitly by the caller
    * @return
    */
-  protected final Collection<ExtAttrValue> setValues(final BaseElement data,
+  public final static Collection<ExtAttrValue> setValues(final BaseElement data,
       final Collection<ExtAttrValue> values, final Map<String,BeanBuilder> builders, final String...skipa) {
+    final Logger logger = Logger.getLogger(SessionBuilder.class);
     final Collection<ExtAttrValue> skipped = new LinkedList<ExtAttrValue>();
     final Set<String> skip = new HashSet<String>(Arrays.asList(skipa == null ? new String[0] : skipa));
 
