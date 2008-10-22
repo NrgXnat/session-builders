@@ -45,7 +45,7 @@ public abstract class SessionBuilder implements Runnable {
   private final File outfile;
   private final String desc;
   private final Logger logger;
-  
+
   public SessionBuilder(final String desc, final File outfile) {
     this.desc = desc;
     this.outfile = outfile;
@@ -74,14 +74,14 @@ public abstract class SessionBuilder implements Runnable {
     public String getProject() { return project; }
     public String[] getIDs() { return ids; }
   }
-  
+
   protected abstract XnatImagesessiondataBean build() throws IOException,MultipleSessionException;
 
   public final static Collection<ExtAttrValue> setValues(final BaseElement data,
       final Collection<ExtAttrValue> values, final String...skipa) {
     return setValues(data, values, null, skipa);
   }
-  
+
   /**
    * Sets values in the given bean corresponding to the given external attribute values
    * @param data Bean in which values should be set
@@ -125,16 +125,16 @@ public abstract class SessionBuilder implements Runnable {
 	    logger.error("Unknown field", e);
 	    throw new IllegalArgumentException(e);
 	  }
-	for (final String attr : val.getAttrNames()) {
-	  try {
-	    data.setDataField(name + "/" + attr, StringEscapeUtils.escapeXml(val.getAttrValue(attr)));
-	  } catch (FormatException e) {
-	    logger.error("Bad attribute value for " + name + ": " + val.getText(), e);
-	  } catch (UnknownFieldException e) {
-	    logger.error("Unknown field", e);
-	    throw new IllegalArgumentException(e);
+	  for (final String attr : val.getAttrNames()) {
+	    try {
+	      data.setDataField(name + "/" + attr, StringEscapeUtils.escapeXml(val.getAttrValue(attr)));
+	    } catch (FormatException e) {
+	      logger.error("Bad attribute value for " + name + ": " + val.getText(), e);
+	    } catch (UnknownFieldException e) {
+	      logger.error("Unknown field", e);
+	      throw new IllegalArgumentException(e);
+	    }
 	  }
-	}
       }
     }
 
@@ -170,7 +170,7 @@ public abstract class SessionBuilder implements Runnable {
     }
     return false;
   }
-   
+
   /**
    * Reads all the files in the study directory, extract the necessary
    * attributes, translate as needed, and write the session description.
@@ -208,20 +208,23 @@ public abstract class SessionBuilder implements Runnable {
       return;
     }
     try {
-      fos.getChannel().lock();
-    } catch (IOException e) {
-      logger.error("Unable to acquire lock on session file " + outfile, e);
-      return;
-    }
-    
-    final Writer writer = new BufferedWriter(new OutputStreamWriter(fos));
-    try {
-      writeSession(writer);
-    } catch (IOException e) {
-      logger.error("Session " + outfile + " summary failed", e);
-      outfile.delete();
+      try {
+	fos.getChannel().lock();
+      } catch (IOException e) {
+	logger.error("Unable to acquire lock on session file " + outfile, e);
+	return;
+      }
+
+      final Writer writer = new BufferedWriter(new OutputStreamWriter(fos));
+      try {
+	writeSession(writer);
+      } catch (IOException e) {
+	logger.error("Session " + outfile + " summary failed", e);
+	outfile.delete();
+      } finally {
+	try { writer.close(); } catch (IOException ignore) {}
+      }
     } finally {
-      try { writer.close(); } catch (IOException ignore) {}
       try { fos.close(); } catch (IOException ignore) {}	// releases lock
     }
   }
