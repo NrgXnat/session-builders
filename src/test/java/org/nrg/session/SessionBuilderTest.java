@@ -84,6 +84,7 @@ public class SessionBuilderTest {
 	skipped.add(setValues(bean, attrs, builders, "skipme"));
 	return null;
       }
+      public String getSessionInfo() { return "test session"; }
     };
     try {
       sb.build();

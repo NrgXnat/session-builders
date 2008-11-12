@@ -77,6 +77,7 @@ public abstract class SessionBuilder implements Runnable {
 
   protected abstract XnatImagesessiondataBean build() throws IOException,MultipleSessionException;
 
+  public abstract String getSessionInfo();
   
   public final static File suffixFile(final File root, final String suffix) {
     final StringBuilder path = new StringBuilder(root.getPath());
@@ -207,7 +208,7 @@ public abstract class SessionBuilder implements Runnable {
       throw new IOException("No session found in " + desc);
 
     session.toXML(writer, true);
-    logger.info("Wrote session XML for " + desc);
+    logger.info("Wrote session XML for " + desc + ": " + getSessionInfo());
   }
 
 
