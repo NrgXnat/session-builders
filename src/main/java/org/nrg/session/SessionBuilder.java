@@ -77,6 +77,21 @@ public abstract class SessionBuilder implements Runnable {
 
   protected abstract XnatImagesessiondataBean build() throws IOException,MultipleSessionException;
 
+  
+  public final static File suffixFile(final File root, final String suffix) {
+    final StringBuilder path = new StringBuilder(root.getPath());
+    removeTrailingChars(path, File.separatorChar);
+    path.append(suffix);
+    return new File(path.toString());
+  }
+  
+  private final static void removeTrailingChars(final StringBuilder sb, final char c) {
+    for (int i = sb.length() - 1; i > 0 && c == sb.charAt(i); i--) {
+      sb.deleteCharAt(i);
+    }
+  }
+  
+  
   public final static Collection<ExtAttrValue> setValues(final BaseElement data,
       final Collection<ExtAttrValue> values, final String...skipa) {
     return setValues(data, values, null, skipa);
