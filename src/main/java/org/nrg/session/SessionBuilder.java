@@ -198,8 +198,9 @@ public abstract class SessionBuilder implements Runnable {
     if (null == session)
       throw new IOException("No session found in " + desc);
 
+    logger.debug("constructed session " + session);
     session.toXML(writer, true);
-    logger.info("Wrote session XML for " + desc + ": " + getSessionInfo());
+    logger.info("Wrote session XML for " + desc + ": " + getSessionInfo() + " to " + writer);
   }
 
 
@@ -209,6 +210,7 @@ public abstract class SessionBuilder implements Runnable {
   public void run() {
     try {
       writeSession(writer);
+      writer.close();
     } catch (IOException e) {
       logger.error("Session " + desc + " document build failed", e);
     }
