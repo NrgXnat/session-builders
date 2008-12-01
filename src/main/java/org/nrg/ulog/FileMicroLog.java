@@ -1,0 +1,67 @@
+/**
+ * Copyright (c) 2008 Washington University
+ */
+package org.nrg.ulog;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.PrintWriter;
+
+
+/**
+ * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ *
+ */
+public final class FileMicroLog implements MicroLog {
+  private final File f;
+  private final String path;
+  private PrintWriter writer = null;
+  
+  FileMicroLog(final File f) throws IOException {
+    this.f = f;
+    path = f.getPath();
+  }
+  
+  /* (non-Javadoc)
+   * @see org.nrg.ulog.MicroLog#close()
+   */
+  public void close() {
+    if (null != writer) { writer.close(); }
+  }
+
+  /* (non-Javadoc)
+   * @see org.nrg.ulog.MicroLog#hasMessages()
+   */
+  public boolean hasMessages() { return null != writer; }
+
+  
+  private void checkWriter() throws IOException {
+    if (null == writer) {
+      writer = new PrintWriter(f);
+    }
+  }
+  
+  /* (non-Javadoc)
+   * @see org.nrg.ulog.MicroLog#log(java.lang.String)
+   */
+  public void log(final String s) throws IOException {
+    checkWriter();
+    writer.println(s);
+  }
+
+  /*
+   * (non-Javadoc)
+   * @see org.nrg.ulog.MicroLog#log(java.lang.String, java.lang.Throwable)
+   */
+  public void log(final String s, final Throwable t) throws IOException {
+    checkWriter();
+    writer.print(s);
+    writer.print(": ");
+    t.printStackTrace(writer);
+    writer.println();
+  }
+  
+  public String toString() {
+    return path;
+  }
+}
