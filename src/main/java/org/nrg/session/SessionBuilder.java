@@ -1,16 +1,14 @@
 /**
- * $Id: SessionBuilder.java,v 1.16.2.5 2008/04/27 20:25:33 karchie Exp $
- * Copyright (c) 2006,2007 Washington University
+ * Copyright (c) 2006-2008 Washington University
  * 
  */
 package org.nrg.session;
 
-import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileNotFoundException;
+import java.io.FileWriter;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.OutputStreamWriter;
+import java.io.PrintWriter;
 import java.io.Writer;
 
 import java.text.SimpleDateFormat;
@@ -36,19 +34,17 @@ import org.nrg.xdat.bean.base.BaseElement.UnknownFieldException;
 
 /**
  * @author Kevin A. Archie <karchie@npg.wustl.edu>
- * @version $Revision: 1.16.2.5 $
  */
 public abstract class SessionBuilder implements Runnable {
   private static final SimpleDateFormat logDateFormat = new SimpleDateFormat();
-  private static final String LINE_SEPARATOR = System.getProperty("line.separator");
 
-  private final File outfile;
+  private final Writer writer;
   private final String desc;
   private final Logger logger;
 
-  public SessionBuilder(final String desc, final File outfile) {
+  public SessionBuilder(final String desc, final Writer writer) {
     this.desc = desc;
-    this.outfile = outfile;
+    this.writer = writer;
     this.logger = Logger.getLogger(this.getClass());
   }
 
@@ -78,21 +74,31 @@ public abstract class SessionBuilder implements Runnable {
   protected abstract XnatImagesessiondataBean build() throws IOException,MultipleSessionException;
 
   public abstract String getSessionInfo();
-  
-  public final static File suffixFile(final File root, final String suffix) {
+
+  /**
+   * Returns a locked Writer for a file with the given name root and suffix
+   * @param root
+   * @param suffix
+   * @return
+   * @throws IOException
+   */
+  public final static Writer getLockedWriter(final File root, final String suffix)
+  throws IOException {
     final StringBuilder path = new StringBuilder(root.getPath());
     removeTrailingChars(path, File.separatorChar);
     path.append(suffix);
-    return new File(path.toString());
+    final FileOutputStream fos = new FileOutputStream(path.toString());
+    fos.getChannel().lock();
+    return new FileWriter(fos.getFD());
   }
-  
+
   private final static void removeTrailingChars(final StringBuilder sb, final char c) {
     for (int i = sb.length() - 1; i > 0 && c == sb.charAt(i); i--) {
       sb.deleteCharAt(i);
     }
   }
-  
-  
+
+
   public final static Collection<ExtAttrValue> setValues(final BaseElement data,
       final Collection<ExtAttrValue> values, final String...skipa) {
     return setValues(data, values, null, skipa);
@@ -115,42 +121,42 @@ public abstract class SessionBuilder implements Runnable {
     for (final ExtAttrValue val : values) {
       final String name = val.getName();
       if (skip.contains(name)) {
-	skipped.add(val);
+        skipped.add(val);
       } else if (null != builders && builders.containsKey(name)) {
-	try {
-	  for (final BaseElement bean : builders.get(name).buildBeans(val)) {
-	    try {
-	      data.setReferenceField(name, bean);
-	    } catch (FormatException e) {
-	      logger.error("Bad content for " + name + ": " + val, e);
-	    } catch (UnknownFieldException e) {
-	      logger.error("Unknown field", e);
-	      throw new IllegalArgumentException(e);
-	    }
-	  }
-	} catch (ConversionFailureException e) {
-	  logger.error("Bad content for " + name + ": " + val, e);
-	}
+        try {
+          for (final BaseElement bean : builders.get(name).buildBeans(val)) {
+            try {
+              data.setReferenceField(name, bean);
+            } catch (FormatException e) {
+              logger.error("Bad content for " + name + ": " + val, e);
+            } catch (UnknownFieldException e) {
+              logger.error("Unknown field", e);
+              throw new IllegalArgumentException(e);
+            }
+          }
+        } catch (ConversionFailureException e) {
+          logger.error("Bad content for " + name + ": " + val, e);
+        }
       } else {
-	if (val.getText() != null)
-	  try {
-	    data.setDataField(name, StringEscapeUtils.escapeXml(val.getText()));
-	  } catch (FormatException e) {
-	    logger.error("Bad content for " + name + ": " + val.getText(), e);
-	  } catch (UnknownFieldException e) {
-	    logger.error("Unknown field", e);
-	    throw new IllegalArgumentException(e);
-	  }
-	  for (final String attr : val.getAttrNames()) {
-	    try {
-	      data.setDataField(name + "/" + attr, StringEscapeUtils.escapeXml(val.getAttrValue(attr)));
-	    } catch (FormatException e) {
-	      logger.error("Bad attribute value for " + name + ": " + val.getText(), e);
-	    } catch (UnknownFieldException e) {
-	      logger.error("Unknown field", e);
-	      throw new IllegalArgumentException(e);
-	    }
-	  }
+        if (val.getText() != null)
+          try {
+            data.setDataField(name, StringEscapeUtils.escapeXml(val.getText()));
+          } catch (FormatException e) {
+            logger.error("Bad content for " + name + ": " + val.getText(), e);
+          } catch (UnknownFieldException e) {
+            logger.error("Unknown field", e);
+            throw new IllegalArgumentException(e);
+          }
+          for (final String attr : val.getAttrNames()) {
+            try {
+              data.setDataField(name + "/" + attr, StringEscapeUtils.escapeXml(val.getAttrValue(attr)));
+            } catch (FormatException e) {
+              logger.error("Bad attribute value for " + name + ": " + val.getText(), e);
+            } catch (UnknownFieldException e) {
+              logger.error("Unknown field", e);
+              throw new IllegalArgumentException(e);
+            }
+          }
       }
     }
 
@@ -159,31 +165,16 @@ public abstract class SessionBuilder implements Runnable {
 
   /**
    * Append messages to the indicated log file.
-   * @param log File to which message should be written
+   * @param log PrintWriter to which message should be written
    * @param text Message to write
    * @return true if text was written
    */
-  protected final boolean writeLog(final File log, final StringBuilder text) {
+  protected final boolean writeLog(final PrintWriter log, final StringBuilder text) {
     if (text.length() > 0) {
-      FileOutputStream fos = null;
-      Writer out = null;
-
-      try {
-	fos = new FileOutputStream(log, true);
-	out = new BufferedWriter(new OutputStreamWriter(fos));
-	out.write(this.getClass().getName() + " at " + logDateFormat.format(Calendar.getInstance().getTime()));
-	out.write(LINE_SEPARATOR);
-	out.write(text.toString());
-	out.write(LINE_SEPARATOR);
-	return true;
-      } catch (IOException e) {
-	logger.error("Unable to write log message to " + log, e);
-	logger.error("Message: " + text);
-      } finally {
-	if (out != null) try { out.close(); } catch (IOException ignore) {}
-	if (fos != null) try { fos.close(); } catch (IOException ignore) {}
-      }
-    }
+      log.format("%s at %s\n", this.getClass().getName(), logDateFormat.format(Calendar.getInstance().getTime()));
+      log.println(text);
+      return true;
+     }
     return false;
   }
 
@@ -202,7 +193,7 @@ public abstract class SessionBuilder implements Runnable {
       session = build();
     } catch (MultipleSessionException e) {
       throw new IOException(desc + " contains multiple sessions: "
-	  + Arrays.asList(e.getIDs()));
+          + Arrays.asList(e.getIDs()));
     }
     if (null == session)
       throw new IOException("No session found in " + desc);
@@ -216,32 +207,10 @@ public abstract class SessionBuilder implements Runnable {
    * @see java.lang.Runnable#run()
    */
   public void run() {
-    final FileOutputStream fos;
     try {
-      fos = new FileOutputStream(outfile);
-    } catch (FileNotFoundException e) {
-      logger.error("Unable to open session file " + outfile, e);
-      return;
-    }
-    try {
-      try {
-	fos.getChannel().lock();
-      } catch (IOException e) {
-	logger.error("Unable to acquire lock on session file " + outfile, e);
-	return;
-      }
-
-      final Writer writer = new BufferedWriter(new OutputStreamWriter(fos));
-      try {
-	writeSession(writer);
-      } catch (IOException e) {
-	logger.error("Session " + outfile + " summary failed", e);
-	outfile.delete();
-      } finally {
-	try { writer.close(); } catch (IOException ignore) {}
-      }
-    } finally {
-      try { fos.close(); } catch (IOException ignore) {}	// releases lock
+      writeSession(writer);
+    } catch (IOException e) {
+      logger.error("Session " + desc + " document build failed", e);
     }
   }
 }
