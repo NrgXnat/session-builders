@@ -51,8 +51,8 @@ public abstract class SessionBuilder implements Runnable {
   protected final static class MultipleSessionException extends Exception {
     private final static long serialVersionUID = 1L;
     private final String[] ids;
-    public MultipleSessionException(final String[] ids) {
-      super("Multiple sessions found: " + Arrays.asList(ids));
+    public MultipleSessionException(final String...ids) {
+      super("Multiple sessions found: " + Arrays.toString(ids));
       this.ids = ids;
     }
     public String[] getIDs() { return ids; }
@@ -63,7 +63,7 @@ public abstract class SessionBuilder implements Runnable {
     private final String project;
     private final String[] ids;
     public MultipleProjectIDsException(final String project, final String...ids) {
-      super("Multiple IDs specified for project " + project + ": " + Arrays.asList(ids));
+      super("Multiple IDs specified for project " + project + ": " + Arrays.toString(ids));
       this.project = project;
       this.ids = ids;
     }
@@ -178,41 +178,35 @@ public abstract class SessionBuilder implements Runnable {
     return false;
   }
 
+
   /**
    * Reads all the files in the study directory, extract the necessary
    * attributes, translate as needed, and write the session description.
-   * Designed to be called by the run() method. Assumes that the stream has been
-   * opened and any necessary locks acquired.
-   * Also contact the XNAT instance, if one is provided, to get any applicable
-   * attribute definitions from the project spec.
    * @param writer the Writer to which output should be sent
    */
-  private void writeSession(final Writer writer) throws IOException {
-    final XnatImagesessiondataBean session;
-    try {
-      session = build();
-    } catch (MultipleSessionException e) {
-      throw new IOException(desc + " contains multiple sessions: "
-          + Arrays.asList(e.getIDs()));
+  public final XnatImagesessiondataBean writeSession(final Writer writer)
+  throws IOException,MultipleSessionException {
+    final XnatImagesessiondataBean session = build();
+    if (null == session) {
+      throw new MultipleSessionException();
     }
-    if (null == session)
-      throw new IOException("No session found in " + desc);
-
-    logger.debug("constructed session " + session);
     session.toXML(writer, true);
-    logger.info("Wrote session XML for " + desc + ": " + getSessionInfo() + " to " + writer);
+    return session;
   }
 
 
   /* (non-Javadoc)
    * @see java.lang.Runnable#run()
    */
-  public void run() {
+  public final void run() {
     try {
       writeSession(writer);
+      logger.info("Wrote session XML for " + desc + ": " + getSessionInfo());
       writer.close();
     } catch (IOException e) {
       logger.error("Session " + desc + " document build failed", e);
+    } catch (MultipleSessionException e) {
+      logger.error(desc + " should contain exactly one session", e);
     }
   }
 }
