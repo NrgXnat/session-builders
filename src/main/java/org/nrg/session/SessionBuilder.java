@@ -4,10 +4,11 @@
  */
 package org.nrg.session;
 
+import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileWriter;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.io.Writer;
 
@@ -84,12 +85,16 @@ public abstract class SessionBuilder implements Runnable {
    */
   public final static Writer getLockedWriter(final File root, final String suffix)
   throws IOException {
+    final Logger logger = Logger.getLogger(SessionBuilder.class);
+
     final StringBuilder path = new StringBuilder(root.getPath());
     removeTrailingChars(path, File.separatorChar);
     path.append(suffix);
+
     final FileOutputStream fos = new FileOutputStream(path.toString());
     fos.getChannel().lock();
-    return new FileWriter(fos.getFD());
+    logger.debug("obtained lock on " + path);
+    return new BufferedWriter(new OutputStreamWriter(fos));
   }
 
   private final static void removeTrailingChars(final StringBuilder sb, final char c) {
@@ -191,6 +196,7 @@ public abstract class SessionBuilder implements Runnable {
       throw new MultipleSessionException();
     }
     session.toXML(writer, true);
+    writer.close();
     return session;
   }
 
@@ -202,7 +208,6 @@ public abstract class SessionBuilder implements Runnable {
     try {
       writeSession(writer);
       logger.info("Wrote session XML for " + desc + ": " + getSessionInfo());
-      writer.close();
     } catch (IOException e) {
       logger.error("Session " + desc + " document build failed", e);
     } catch (MultipleSessionException e) {
