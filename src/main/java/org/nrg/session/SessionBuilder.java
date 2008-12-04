@@ -93,7 +93,7 @@ public abstract class SessionBuilder implements Runnable {
 
     final FileOutputStream fos = new FileOutputStream(path.toString());
     fos.getChannel().lock();
-    logger.debug("obtained lock on " + path);
+    logger.debug("locked " + path);
     return new BufferedWriter(new OutputStreamWriter(fos));
   }
 
