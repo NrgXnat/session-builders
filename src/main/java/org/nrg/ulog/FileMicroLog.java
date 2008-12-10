@@ -27,6 +27,7 @@ public final class FileMicroLog implements MicroLog {
    */
   public void close() {
     if (null != writer) { writer.close(); }
+    writer = null;
   }
 
   /* (non-Javadoc)

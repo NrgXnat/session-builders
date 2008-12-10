@@ -14,5 +14,5 @@ public interface MicroLog {
   public void log(String s) throws IOException;
   public void log(String s, Throwable t) throws IOException;
   public boolean hasMessages();
-  public void close();
+  public void close() throws IOException;
 }
