@@ -43,7 +43,6 @@ public final class SubMicroLog implements MicroLog {
   /* (non-Javadoc)
    * @see org.nrg.ulog.MicroLog#close()
    */
-  @Override
   public void close() throws IOException {
     for (final Iterator<Message> i = messages.iterator(); i.hasNext(); i.remove()) {
       i.next().logTo(log);
@@ -53,7 +52,6 @@ public final class SubMicroLog implements MicroLog {
   /* (non-Javadoc)
    * @see org.nrg.ulog.MicroLog#hasMessages()
    */
-  @Override
   public boolean hasMessages() {
     return !messages.isEmpty();
   }
@@ -61,13 +59,11 @@ public final class SubMicroLog implements MicroLog {
   /* (non-Javadoc)
    * @see org.nrg.ulog.MicroLog#log(java.lang.String)
    */
-  @Override
   public void log(final String s) { messages.add(new Message(s)); }
 
   /* (non-Javadoc)
    * @see org.nrg.ulog.MicroLog#log(java.lang.String, java.lang.Throwable)
    */
-  @Override
   public void log(final String s, final Throwable t) {
     messages.add(new Message(s, t));
   }
