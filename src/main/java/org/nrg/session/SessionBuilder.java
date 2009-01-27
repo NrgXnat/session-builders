@@ -212,6 +212,8 @@ public abstract class SessionBuilder implements Runnable {
       logger.error("Session " + desc + " document build failed", e);
     } catch (MultipleSessionException e) {
       logger.error(desc + " should contain exactly one session", e);
+    } catch (Exception e) {
+      logger.error("Unable to write session XML for " + desc, e);
     }
   }
 }
