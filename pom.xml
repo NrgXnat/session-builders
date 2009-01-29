@@ -35,6 +35,7 @@
       <groupId>org.nrg</groupId>
       <artifactId>xdat-beans</artifactId>
       <version>1.0</version>
+      <classifier>1.4b5</classifier>
     </dependency>
     <dependency>
       <groupId>java_cup</groupId>
