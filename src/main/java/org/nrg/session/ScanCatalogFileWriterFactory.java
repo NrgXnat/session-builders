@@ -25,6 +25,7 @@ public final class ScanCatalogFileWriterFactory implements RelativePathWriterFac
    */
   public RelativePathWriter getWriter(final String label) throws IOException {
     final String rpath = String.format(CATALOG_NAME_FORMAT, label);
-    return new RelativePathWriter(new FileWriter(new File(dir, rpath)), rpath);
+    final File out = new File(dir, rpath);
+    return new RelativePathWriter(new FileWriter(new File(dir, rpath)), out, rpath);
   }
 }

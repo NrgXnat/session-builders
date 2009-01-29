@@ -3,6 +3,7 @@
  */
 package org.nrg.session;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.Writer;
 
@@ -13,10 +14,12 @@ import java.io.Writer;
  */
 public final class RelativePathWriter extends Writer implements RelativePathItem {
   private final Writer writer;
+  private final File path;
   private final String rpath;
   
-  public RelativePathWriter(final Writer writer, final String rpath) {
+  public RelativePathWriter(final Writer writer, final File path, final String rpath) {
     this.writer = writer;
+    this.path = path;
     this.rpath = rpath;
   }
 
@@ -44,6 +47,14 @@ public final class RelativePathWriter extends Writer implements RelativePathItem
     writer.write(cbuf, off, len);
   }
 
+  public String getFullPath() {
+    try {
+      return path.getCanonicalPath();
+    } catch (IOException e) {
+      return path.getAbsolutePath();
+    }
+  }
+  
   /* (non-Javadoc)
    * @see org.nrg.session.RelativePathItem#getRelativePath()
    */
