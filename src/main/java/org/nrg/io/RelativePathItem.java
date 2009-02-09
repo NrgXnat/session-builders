@@ -1,7 +1,7 @@
 /**
  * Copyright (c) 2008 Washington University
  */
-package org.nrg.session;
+package org.nrg.io;
 
 /**
  * @author Kevin A. Archie <karchie@npg.wustl.edu>

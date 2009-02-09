@@ -16,7 +16,7 @@
   <groupId>org.nrg</groupId>
   <artifactId>SessionBuilders</artifactId>
   <packaging>jar</packaging>
-  <version>2.1-SNAPSHOT</version>
+  <version>xnat-rc1-SNAPSHOT</version>
   <name>SessionBuilders</name>
   <url>http://maven.apache.org</url>
   <dependencies>
