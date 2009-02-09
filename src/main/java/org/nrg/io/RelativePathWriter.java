@@ -7,6 +7,7 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.Writer;
+import java.util.Stack;
 
 
 /**
@@ -19,15 +20,10 @@ public final class RelativePathWriter extends Writer implements RelativePathItem
   private final String relativePath, fullPath;
   
   public RelativePathWriter(final File root, final File out) throws IOException {
-    if (!out.getPath().startsWith(root.getPath())) {
-      throw new IOException("cannot construct path for " + out + " relative to " + root);
+    this.relativePath = getRelativePath(out, root);
+    if (null == this.relativePath) {
+      throw new IOException("cannot construct path for " + out + " relative to " + root);    
     }
-    
-    final StringBuilder relativePath = new StringBuilder(out.getPath().substring(root.getPath().length()));
-    while (File.separatorChar == relativePath.charAt(0)) {
-      relativePath.deleteCharAt(0);
-    }
-    this.relativePath = relativePath.toString();
     
     this.fullPath = getFullPath(out);
     this.writer = new FileWriter(out);
@@ -71,5 +67,34 @@ public final class RelativePathWriter extends Writer implements RelativePathItem
     } catch (IOException e) {
       return f.getAbsolutePath();
     }
+  }
+  
+  
+  private static String getRelativePath(final File f, final File dir) {
+    final Stack<String> elems = new Stack<String>();
+    elems.push(f.getName());
+    for (File fp = f.getParentFile(); null != fp; fp = fp.getParentFile()) {
+      if (dir.equals(fp)) {
+        return joinStack(File.separator, elems);
+      } else {
+        elems.push(fp.getName());
+      }
+    }
+    return null;    // could not construct relative path
+  }
+  
+  private static String joinStack(final String separator, final Stack<?> stack) {
+    return joinStack(new StringBuilder(), separator, stack).toString();
+  }
+  
+  private static StringBuilder joinStack(final StringBuilder sb, final String separator,
+      final Stack<?> stack) {
+    if (stack.empty()) return sb;
+    sb.append(stack.pop());
+    while (!stack.empty()) {
+      sb.append(separator);
+      sb.append(stack.pop());
+    }
+    return sb;
   }
 }
