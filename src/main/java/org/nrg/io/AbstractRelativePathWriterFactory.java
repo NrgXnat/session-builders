@@ -28,7 +28,7 @@ public abstract class AbstractRelativePathWriterFactory implements
   throws IOException {
     final String name = String.format(format, nameargs);
     final File item;
-    if (null == relativeDir || root.equals(relativeDir)) {
+    if (null == relativeDir) {  // TODO: or working directory?
       item = new File(name);
     } else {
       item = new File(relativeDir, name);
