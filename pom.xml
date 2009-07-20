@@ -16,7 +16,7 @@
   <groupId>org.nrg</groupId>
   <artifactId>SessionBuilders</artifactId>
   <packaging>jar</packaging>
-  <version>xnat-1.4rc2</version>
+  <version>xnat-1.4rc3-SNAPSHOT</version>
   <name>SessionBuilders</name>
   <url>http://nrg.wustl.edu</url>
   <dependencies>
@@ -29,7 +29,7 @@
     <dependency>
       <groupId>org.nrg</groupId>
       <artifactId>ExtAttr</artifactId>
-      <version>1.4</version>
+      <version>1.5-SNAPSHOT</version>
     </dependency>
     <dependency>
       <groupId>org.nrg</groupId>
