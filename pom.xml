@@ -37,15 +37,5 @@
       <version>1.0</version>
       <classifier>1.4rc1</classifier>
     </dependency>
-    <dependency>
-      <groupId>java_cup</groupId>
-      <artifactId>cup_runtime</artifactId>
-      <version>11a</version>
-    </dependency>
-    <dependency>
-    	<groupId>commons-lang</groupId>
-	<artifactId>commons-lang</artifactId>
-	<version>2.4</version>
-    </dependency>
   </dependencies>
 </project>

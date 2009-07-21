@@ -22,7 +22,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.HashSet;
 
-import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.log4j.Logger;
 
 import org.nrg.attr.ConversionFailureException;
@@ -143,25 +142,27 @@ public abstract class SessionBuilder implements Runnable {
           logger.error("Bad content for " + name + ": " + val, e);
         }
       } else {
-        if (val.getText() != null)
+        if (null != val.getText()) {
           try {
-            data.setDataField(name, StringEscapeUtils.escapeXml(val.getText()));
+            data.setDataField(name, val.getText());
           } catch (FormatException e) {
             logger.error("Bad content for " + name + ": " + val.getText(), e);
           } catch (UnknownFieldException e) {
             logger.error("Unknown field", e);
             throw new IllegalArgumentException(e);
           }
-          for (final String attr : val.getAttrNames()) {
-            try {
-              data.setDataField(name + "/" + attr, StringEscapeUtils.escapeXml(val.getAttrValue(attr)));
-            } catch (FormatException e) {
-              logger.error("Bad attribute value for " + name + ": " + val.getText(), e);
-            } catch (UnknownFieldException e) {
-              logger.error("Unknown field", e);
-              throw new IllegalArgumentException(e);
-            }
+        }
+        for (final Map.Entry<String,String> me : val.getAttrs().entrySet()) {
+          try {
+            data.setDataField(name + "/" + me.getKey(), me.getValue());
+          } catch (FormatException e) {
+            logger.error("Bad attribute value for " + name
+                + " attribute " + me.getKey()
+                + " [" + me.getValue() + "]", e);
+          } catch (UnknownFieldException e) {
+            logger.error("Unknown field", e);
           }
+        }
       }
     }
 
@@ -179,7 +180,7 @@ public abstract class SessionBuilder implements Runnable {
       log.format("%s at %s\n", this.getClass().getName(), logDateFormat.format(Calendar.getInstance().getTime()));
       log.println(text);
       return true;
-     }
+    }
     return false;
   }
 
