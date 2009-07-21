@@ -12,6 +12,7 @@ import java.io.Writer;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.LinkedList;
@@ -20,6 +21,7 @@ import java.util.Map;
 import java.util.Set;
 
 import org.junit.Test;
+import org.nrg.attr.BasicExtAttrValue;
 import org.nrg.attr.ExtAttrValue;
 import org.nrg.session.SessionBuilder.MultipleSessionException;
 import org.nrg.xdat.bean.XnatImagesessiondataBean;
@@ -65,18 +67,17 @@ public class SessionBuilderTest {
     builders.put("attrFoo", new BeanBuilder() {
       public Collection<BaseElement> buildBeans(final ExtAttrValue value) {
         final List<BaseElement> beans = new ArrayList<BaseElement>(1);
-        beans.add(new DummyBean("foo:" + value.getAttrValue("foo")));
+        beans.add(new DummyBean("foo:" + value.getAttrs().get("foo")));
         return beans;
       }
     });
 
     final Set<ExtAttrValue> attrs = new LinkedHashSet<ExtAttrValue>();
-    attrs.add(new ExtAttrValue("textValue", "bar"));
-    final ExtAttrValue fooVal = new ExtAttrValue("attrFoo");
-    fooVal.addAttr("foo", "baz");
+    attrs.add(new BasicExtAttrValue("textValue", "bar"));
+    final ExtAttrValue fooVal = new BasicExtAttrValue("attrFoo", null, Collections.singletonMap("foo", "baz"));
     attrs.add(fooVal);
-    attrs.add(new ExtAttrValue("ack", "thpthpppt"));
-    attrs.add(new ExtAttrValue("skipme", "please"));
+    attrs.add(new BasicExtAttrValue("ack", "thpthpppt"));
+    attrs.add(new BasicExtAttrValue("skipme", "please"));
 
     final List<Collection<ExtAttrValue>> skipped = new LinkedList<Collection<ExtAttrValue>>();;
 
