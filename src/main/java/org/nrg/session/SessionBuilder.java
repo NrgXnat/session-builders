@@ -109,7 +109,7 @@ public abstract class SessionBuilder implements Runnable {
 
   
   protected final static <S,V> List<ExtAttrValue> getValues(final AttrAdapter<S,V> adapter,
-      final Map<? extends ExtAttrDef<S,V>,Exception> failures)
+      final Map<ExtAttrDef<S,V>,Exception> failures)
       throws IOException {
     try {
       return adapter.getValues(failures);
@@ -123,7 +123,7 @@ public abstract class SessionBuilder implements Runnable {
   }
   
   protected final static <S,V> List<ExtAttrValue> getValues(final AttrAdapter<S,V> adapter,
-      final Map<S,V> given, final Map<? extends ExtAttrDef<S,V>,Exception> failures)
+      final Map<S,V> given, final Map<ExtAttrDef<S,V>,Exception> failures)
       throws IOException {
     try {
       return adapter.getValuesGiven(given, failures);
