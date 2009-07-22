@@ -18,13 +18,18 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collection;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.HashSet;
 
 import org.apache.log4j.Logger;
 
+import org.nrg.CausedIOException;
+import org.nrg.attr.AttrAdapter;
 import org.nrg.attr.ConversionFailureException;
+import org.nrg.attr.ExtAttrDef;
+import org.nrg.attr.ExtAttrException;
 import org.nrg.attr.ExtAttrValue;
 
 import org.nrg.xdat.bean.XnatImagesessiondataBean;
@@ -99,6 +104,35 @@ public abstract class SessionBuilder implements Runnable {
   private final static void removeTrailingChars(final StringBuilder sb, final char c) {
     for (int i = sb.length() - 1; i > 0 && c == sb.charAt(i); i--) {
       sb.deleteCharAt(i);
+    }
+  }
+
+  
+  protected final static <S,V> List<ExtAttrValue> getValues(final AttrAdapter<S,V> adapter,
+      final Map<? extends ExtAttrDef<S,V>,Exception> failures)
+      throws IOException {
+    try {
+      return adapter.getValues(failures);
+    } catch (ExtAttrException e) {
+      if (e.getCause() instanceof IOException) {
+        throw (IOException)e.getCause();
+      } else {
+        throw new CausedIOException(e.getCause());
+      }
+    }
+  }
+  
+  protected final static <S,V> List<ExtAttrValue> getValues(final AttrAdapter<S,V> adapter,
+      final Map<S,V> given, final Map<? extends ExtAttrDef<S,V>,Exception> failures)
+      throws IOException {
+    try {
+      return adapter.getValuesGiven(given, failures);
+    } catch (ExtAttrException e) {
+      if (e.getCause() instanceof IOException) {
+        throw (IOException)e.getCause();
+      } else {
+        throw new CausedIOException(e.getCause());
+      }
     }
   }
 
