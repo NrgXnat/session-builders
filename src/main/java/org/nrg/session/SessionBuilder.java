@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.HashSet;
+import java.util.concurrent.Callable;
 
 import org.apache.log4j.Logger;
 
@@ -40,7 +41,7 @@ import org.nrg.xdat.bean.base.BaseElement.UnknownFieldException;
 /**
  * @author Kevin A. Archie <karchie@npg.wustl.edu>
  */
-public abstract class SessionBuilder implements Runnable {
+public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessiondataBean> {
   private static final SimpleDateFormat logDateFormat = new SimpleDateFormat();
 
   private final Writer writer;
@@ -75,8 +76,6 @@ public abstract class SessionBuilder implements Runnable {
     public String getProject() { return project; }
     public String[] getIDs() { return ids; }
   }
-
-  protected abstract XnatImagesessiondataBean build() throws IOException,MultipleSessionException;
 
   public abstract String getSessionInfo();
 
@@ -226,7 +225,18 @@ public abstract class SessionBuilder implements Runnable {
    */
   public final XnatImagesessiondataBean writeSession(final Writer writer)
   throws IOException,MultipleSessionException {
-    final XnatImagesessiondataBean session = build();
+    XnatImagesessiondataBean session;
+    try {
+      session = call();
+    } catch (IOException e) {
+      throw e;
+    } catch (MultipleSessionException e) {
+      throw e;
+    } catch (RuntimeException e) {
+      throw e;
+    } catch (Exception e) {
+      throw new RuntimeException(e);
+    }
     if (null == session) {
       throw new MultipleSessionException();
     }

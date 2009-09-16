@@ -6,7 +6,6 @@ package org.nrg.session;
 
 import static org.junit.Assert.*;
 
-import java.io.IOException;
 import java.io.StringWriter;
 import java.io.Writer;
 
@@ -23,7 +22,6 @@ import java.util.Set;
 import org.junit.Test;
 import org.nrg.attr.BasicExtAttrValue;
 import org.nrg.attr.ExtAttrValue;
-import org.nrg.session.SessionBuilder.MultipleSessionException;
 import org.nrg.xdat.bean.XnatImagesessiondataBean;
 import org.nrg.xdat.bean.base.BaseElement;
 
@@ -83,16 +81,14 @@ public class SessionBuilderTest {
 
     try {
       final SessionBuilder sb = new SessionBuilder("desc", new StringWriter()) {
-        public final XnatImagesessiondataBean build() {
+        public final XnatImagesessiondataBean call() {
           skipped.add(setValues(bean, attrs, builders, "skipme"));
           return null;
         }
         public String getSessionInfo() { return "test session"; }
       };
-      sb.build();
-    } catch (IOException e) {
-      fail(e.getMessage());
-    } catch (MultipleSessionException e) {
+      sb.call();
+    } catch (Exception e) {
       fail(e.getMessage());
     }
 
