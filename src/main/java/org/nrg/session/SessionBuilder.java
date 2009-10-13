@@ -54,7 +54,7 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
     this.logger = Logger.getLogger(this.getClass());
   }
 
-  protected final static class MultipleSessionException extends Exception {
+  public final static class MultipleSessionException extends Exception {
     private final static long serialVersionUID = 1L;
     private final String[] ids;
     public MultipleSessionException(final String...ids) {
