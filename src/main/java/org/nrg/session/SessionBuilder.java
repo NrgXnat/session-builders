@@ -116,7 +116,7 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
       if (e.getCause() instanceof IOException) {
         throw (IOException)e.getCause();
       } else {
-        throw new CausedIOException(e.getCause());
+        throw new CausedIOException(e);
       }
     }
   }
@@ -130,7 +130,7 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
       if (e.getCause() instanceof IOException) {
         throw (IOException)e.getCause();
       } else {
-        throw new CausedIOException(e.getCause());
+        throw new CausedIOException(e);
       }
     }
   }
