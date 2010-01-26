@@ -168,7 +168,6 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
               logger.error("Bad content for " + name + ": " + val, e);
             } catch (UnknownFieldException e) {
               logger.error("Unknown field", e);
-              throw new IllegalArgumentException(e);
             }
           }
         } catch (ConversionFailureException e) {
@@ -182,7 +181,6 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
             logger.error("Bad content for " + name + ": " + val.getText(), e);
           } catch (UnknownFieldException e) {
             logger.error("Unknown field", e);
-            throw new IllegalArgumentException(e);
           }
         }
         for (final Map.Entry<String,String> me : val.getAttrs().entrySet()) {
