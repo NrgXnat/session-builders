@@ -46,12 +46,25 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
 
     private final Logger logger = LoggerFactory.getLogger(SessionBuilder.class);
 
+    private final File file;
     private final Writer writer;
     private final String desc;
 
-    public SessionBuilder(final String desc, final Writer writer) {
+    protected SessionBuilder(final String desc, final Writer writer, final File file) {
 	this.desc = desc;
+	if (null == writer && null == file) {
+	    throw new IllegalArgumentException("Either writer or file must be non-null");
+	}
 	this.writer = writer;
+	this.file = file;
+    }
+
+    protected SessionBuilder(final String desc, final Writer writer) {
+	this(desc, writer, null);
+    }
+
+    protected SessionBuilder(final String desc, final File file) {
+	this(desc, null, file);
     }
 
     public final static class MultipleSessionException extends Exception {
@@ -78,34 +91,6 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
     }
 
     public abstract String getSessionInfo();
-
-    /**
-     * Returns a locked Writer for a file with the given name root and suffix
-     * @param root
-     * @param suffix
-     * @return
-     * @throws IOException
-     */
-    public final static Writer getLockedWriter(final File root, final String suffix)
-    throws IOException {
-	final Logger logger = LoggerFactory.getLogger(SessionBuilder.class);
-
-	final StringBuilder path = new StringBuilder(root.getPath());
-	removeTrailingChars(path, File.separatorChar);
-	path.append(suffix);
-
-	final FileOutputStream fos = new FileOutputStream(path.toString());
-	fos.getChannel().lock();
-	logger.debug("locked " + path);
-	return new BufferedWriter(new OutputStreamWriter(fos));
-    }
-
-    private final static void removeTrailingChars(final StringBuilder sb, final char c) {
-	for (int i = sb.length() - 1; i > 0 && c == sb.charAt(i); i--) {
-	    sb.deleteCharAt(i);
-	}
-    }
-
 
     protected final static <S,V> List<ExtAttrValue> getValues(final AttrAdapter<S,V> adapter,
 	    final Map<ExtAttrDef<S,V>,Exception> failures)
@@ -221,7 +206,7 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
      * attributes, translate as needed, and write the session description.
      * @param writer the Writer to which output should be sent
      */
-    public final XnatImagesessiondataBean writeSession(final Writer writer)
+    private final XnatImagesessiondataBean writeSession(final Writer writer)
     throws IOException,MultipleSessionException {
 	try {
 	    XnatImagesessiondataBean session = call();
@@ -249,14 +234,39 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
      */
     public final void run() {
 	try {
-	    writeSession(writer);
-	    logger.info("Wrote session XML for " + desc + ": " + getSessionInfo());
+	    final Writer writer;
+	    if (null == this.writer) {
+		file.getParentFile().mkdirs();
+		final FileOutputStream fos = new FileOutputStream(file);
+		logger.trace("locking {}", file);
+		fos.getChannel().lock();
+		logger.debug("locked {}", file);
+		writer = new BufferedWriter(new OutputStreamWriter(fos));
+	    } else {
+		writer = this.writer;
+	    }
+	    boolean complete = false;
+	    try {
+		writeSession(writer);
+		complete = true;
+		logger.info("Wrote session XML for {}: {}", desc, getSessionInfo());
+	    } catch (IOException e) {
+		throw e;
+	    } catch (MultipleSessionException e) {
+		logger.error(desc + " must contain exactly one session", e);
+	    } catch (Exception e) {
+		logger.error("Unable to write session XML for " + desc, e);
+	    } finally {
+		if (null == this.writer) {
+		    try {
+			writer.close();
+		    } catch (IOException e) {
+			if (complete) throw e;
+		    }
+		}
+	    }
 	} catch (IOException e) {
-	    logger.error("Session " + desc + " document build failed", e);
-	} catch (MultipleSessionException e) {
-	    logger.error(desc + " should contain exactly one session", e);
-	} catch (Exception e) {
-	    logger.error("Unable to write session XML for " + desc, e);
+	    logger.error(desc + " write failed", e);
 	}
     }
 }
