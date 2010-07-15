@@ -67,14 +67,22 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
 		this(desc, null, file);
 	}
 
-	public final static class MultipleSessionException extends Exception {
+	public final static class NoUniqueSessionException extends Exception {
 		private final static long serialVersionUID = 1L;
 		private final String[] ids;
-		public MultipleSessionException(final String...ids) {
-			super("Multiple sessions found: " + Arrays.toString(ids));
+		public NoUniqueSessionException(final String...ids) {
+			super(buildMessage(ids));
 			this.ids = ids;
 		}
 		public String[] getIDs() { return ids; }
+
+		private static String buildMessage(final String...ids) {
+			if (ids.length > 0) {
+				return "Multiple sessions found: " + Arrays.toString(ids);
+			} else {
+				return "No session found";
+			}
+		}
 	}
 
 	protected final static class MultipleProjectIDsException extends Exception {
@@ -207,17 +215,17 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
 	 * @param writer the Writer to which output should be sent
 	 */
 	private final XnatImagesessiondataBean writeSession(final Writer writer)
-	throws IOException,MultipleSessionException {
+	throws IOException,NoUniqueSessionException {
 		try {
 			XnatImagesessiondataBean session = call();
 			if (null == session) {
-				throw new MultipleSessionException();
+				throw new NoUniqueSessionException();
 			}
 			session.toXML(writer, true);
 			return session;
 		} catch (IOException e) {
 			throw e;
-		} catch (MultipleSessionException e) {
+		} catch (NoUniqueSessionException e) {
 			throw e;
 		} catch (RuntimeException e) {
 			throw e;
@@ -252,7 +260,7 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
 				logger.info("Wrote session XML for {}: {}", desc, getSessionInfo());
 			} catch (IOException e) {
 				throw e;
-			} catch (MultipleSessionException e) {
+			} catch (NoUniqueSessionException e) {
 				logger.error(desc + " must contain exactly one session", e);
 			} catch (Exception e) {
 				logger.error("Unable to write session XML for " + desc, e);
