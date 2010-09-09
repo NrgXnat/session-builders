@@ -28,7 +28,7 @@
   <artifactId>SessionBuilders</artifactId>
   <packaging>jar</packaging>
   <name>SessionBuilders</name>
-  <version>1.4.1-SNAPSHOT</version>
+  <version>1.4.2-SNAPSHOT</version>
   <url>http://nrg.wustl.edu</url>
   <dependencies>
     <dependency>
@@ -40,12 +40,12 @@
     <dependency>
       <groupId>org.nrg</groupId>
       <artifactId>ExtAttr</artifactId>
-      <version>1.5.1-SNAPSHOT</version>
+      <version>1.5.1</version>
     </dependency>
     <dependency>
       <groupId>org.nrg</groupId>
       <artifactId>xdat-beans</artifactId>
-      <version>1.4</version>
+      <version>[1.4,)</version>
     </dependency>
     <dependency>
     	<groupId>org.slf4j</groupId>
