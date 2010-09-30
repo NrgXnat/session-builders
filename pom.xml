@@ -28,7 +28,7 @@
   <artifactId>SessionBuilders</artifactId>
   <packaging>jar</packaging>
   <name>SessionBuilders</name>
-  <version>1.4.2-SNAPSHOT</version>
+  <version>1.5-SNAPSHOT</version>
   <url>http://nrg.wustl.edu</url>
   <dependencies>
     <dependency>
