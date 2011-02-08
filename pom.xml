@@ -3,7 +3,7 @@
   <modelVersion>4.0.0</modelVersion>
   <issueManagement>
   	<system>FogBugz</system>
-  	<url>http://nrg.wustl.edu/fogbugz</url>
+  	<url>http://bugs.nrg.wustl.edu</url>
   </issueManagement>
   <scm>
   	<url>http://hg.xnat.org/sessionbuilders</url>
@@ -28,13 +28,13 @@
   <artifactId>SessionBuilders</artifactId>
   <packaging>jar</packaging>
   <name>SessionBuilders</name>
-  <version>1.5.0a1</version>
+  <version>1.5.0b1</version>
   <url>http://nrg.wustl.edu</url>
   <dependencies>
     <dependency>
       <groupId>junit</groupId>
       <artifactId>junit</artifactId>
-      <version>4.0</version>
+      <version>4.8.2</version>
       <scope>test</scope>
     </dependency>
     <dependency>
