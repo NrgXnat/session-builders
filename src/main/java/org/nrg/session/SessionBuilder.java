@@ -188,6 +188,8 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
                         data.setDataField(name, val.getText());
                     } catch (UnknownFieldException e) {
                         logger.error("Unknown field", e);
+                    } catch (IllegalArgumentException e) {
+                        logger.info("bad value for " + name, e);
                     }
                 }
                 for (final Map.Entry<String,String> me : val.getAttrs().entrySet()) {
@@ -195,6 +197,8 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
                         data.setDataField(name + "/" + me.getKey(), me.getValue());
                     } catch (UnknownFieldException e) {
                         logger.error("Unknown field", e);
+                    } catch (IllegalArgumentException e) {
+                        logger.info("bad value for " + name + "/" + me.getKey(), e);
                     }
                 }
             }
