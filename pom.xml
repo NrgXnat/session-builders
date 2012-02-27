@@ -32,7 +32,7 @@
   <artifactId>SessionBuilders</artifactId>
   <packaging>jar</packaging>
   <name>SessionBuilders</name>
-  <version>1.5.3</version>
+  <version>1.5.4</version>
   <url>http://nrg.wustl.edu</url>
   <repositories>
     <repository>
@@ -55,7 +55,7 @@
     <dependency>
       <groupId>org.nrg</groupId>
       <artifactId>ExtAttr</artifactId>
-      <version>2.1.0</version>
+      <version>2.1.1</version>
     </dependency>
     <dependency>
       <groupId>org.nrg</groupId>
