@@ -32,7 +32,7 @@
   <artifactId>SessionBuilders</artifactId>
   <packaging>jar</packaging>
   <name>SessionBuilders</name>
-  <version>1.5.4</version>
+  <version>1.6.0-SNAPSHOT</version>
   <url>http://nrg.wustl.edu</url>
   <repositories>
     <repository>
@@ -60,7 +60,7 @@
     <dependency>
       <groupId>org.nrg</groupId>
       <artifactId>xdat-beans</artifactId>
-      <version>[1.5.0,)</version>
+      <version>[1.6.0,)</version>
     </dependency>
     <dependency>
     	<groupId>org.slf4j</groupId>
@@ -74,4 +74,17 @@
     	<scope>test</scope>
     </dependency>
   </dependencies>
+
+  <distributionManagement>
+    <repository>
+      <id>XNAT Server</id>
+      <name>XNAT Maven Library Release</name>
+      <url>http://maven.xnat.org/libs-release-local</url>
+    </repository>
+    <snapshotRepository>
+      <id>XNAT Server</id>
+      <name>XNAT Maven Library Snapshots</name>
+      <url>http://maven.xnat.org/libs-snapshot-local</url>
+    </snapshotRepository>
+  </distributionManagement>
 </project>
