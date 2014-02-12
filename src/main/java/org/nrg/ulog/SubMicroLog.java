@@ -1,5 +1,12 @@
-/**
- * Copyright (c) 2008,2010 Washington University
+/*
+ * org.nrg.ulog.SubMicroLog
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2014, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
+ *
+ * Last modified 2/11/14 4:21 PM
  */
 package org.nrg.ulog;
 
@@ -8,11 +15,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 
-/**
- * Subordinate ulog (useful for scans within a session)
- * @author Kevin A. Archie <karchie@wustl.edu>
- *
- */
 public final class SubMicroLog implements MicroLog {
     private final class Message {
 	final String s;

@@ -1,5 +1,12 @@
-/**
- * Copyright (c) 2007,2011 Washington University
+/*
+ * org.nrg.session.SessionBuilderTest
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2014, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
+ *
+ * Last modified 2/11/14 4:21 PM
  */
 package org.nrg.session;
 
@@ -25,10 +32,6 @@ import org.nrg.attr.ExtAttrValue;
 import org.nrg.xdat.bean.XnatImagesessiondataBean;
 import org.nrg.xdat.bean.base.BaseElement;
 
-/**
- * @author Kevin A. Archie <karchie@wustl.edu>
- *
- */
 public class SessionBuilderTest {
     private static class DummyBean extends BaseElement {
         private String element;

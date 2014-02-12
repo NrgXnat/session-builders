@@ -1,48 +1,30 @@
-/**
- * Copyright (c) 2006-2012 Washington University
- * 
+/*
+ * org.nrg.session.SessionBuilder
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2014, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
+ *
+ * Last modified 2/12/14 12:15 PM
  */
 package org.nrg.session;
 
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStreamWriter;
-import java.io.PrintWriter;
-import java.io.Writer;
-
-import java.text.SimpleDateFormat;
-
-import java.util.Arrays;
-import java.util.Calendar;
-import java.util.Collection;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.HashSet;
-import java.util.concurrent.Callable;
-
 import org.apache.commons.lang.StringEscapeUtils;
 import org.nrg.CausedIOException;
-import org.nrg.attr.AttrAdapter;
-import org.nrg.attr.ConversionFailureException;
-import org.nrg.attr.ExtAttrDef;
-import org.nrg.attr.ExtAttrException;
-import org.nrg.attr.ExtAttrValue;
-
+import org.nrg.attr.*;
 import org.nrg.xdat.bean.XnatImagesessiondataBean;
 import org.nrg.xdat.bean.base.BaseElement;
 import org.nrg.xdat.bean.base.BaseElement.UnknownFieldException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * @author Kevin A. Archie <karchie@wustl.edu>
- */
+import java.io.*;
+import java.text.SimpleDateFormat;
+import java.util.*;
+import java.util.concurrent.Callable;
+
 public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessiondataBean> {
-    private static final SimpleDateFormat logDateFormat = new SimpleDateFormat();
 
     private final Logger logger = LoggerFactory.getLogger(SessionBuilder.class);
 
@@ -88,19 +70,6 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
         }
     }
 
-    protected final static class MultipleProjectIDsException extends Exception {
-        private final static long serialVersionUID = 1L;
-        private final String project;
-        private final String[] ids;
-        public MultipleProjectIDsException(final String project, final String...ids) {
-            super("Multiple IDs specified for project " + project + ": " + Arrays.toString(ids));
-            this.project = project;
-            this.ids = ids;
-        }
-        public String getProject() { return project; }
-        public String[] getIDs() { return ids; }
-    }
-
     public abstract String getSessionInfo();
 
     public final SessionBuilder setIsInPrearchive(boolean isInPrearchive) {
@@ -118,7 +87,7 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
 
     public final boolean useRelativePaths() { return isInPrearc; }
 
-    public final static <S,V> List<ExtAttrValue> getValues(final AttrAdapter<S,V> adapter,
+    public static <S,V> List<ExtAttrValue> getValues(final AttrAdapter<S,V> adapter,
             final Map<ExtAttrDef<S>,Throwable> failures)
             throws IOException {
         try {
@@ -132,7 +101,7 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
         }
     }
 
-    public final static <S,V> List<ExtAttrValue> getValues(final AttrAdapter<S,V> adapter,
+    public static <S,V> List<ExtAttrValue> getValues(final AttrAdapter<S,V> adapter,
             final Map<S,V> given, final Map<ExtAttrDef<S>,Throwable> failures)
             throws IOException {
         try {
@@ -147,7 +116,7 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
     }
 
 
-    public final static Collection<ExtAttrValue> setValues(final BaseElement data,
+    public static Collection<ExtAttrValue> setValues(final BaseElement data,
             final Collection<ExtAttrValue> values, final String...skipa) {
         return setValues(data, values, null, skipa);
     }
@@ -156,11 +125,11 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
      * Sets values in the given bean corresponding to the given external attribute values
      * @param data Bean in which values should be set
      * @param values External attribute values
-     * @param builders Map of BeanBuilders to handle subbeans (null for no builders)
+     * @param builders Map of BeanBuilders to handle sub-beans (null for no builders)
      * @param skipa Attributes to be skipped; these are usually handled explicitly by the caller
-     * @return
+     * @return A collection of attribute value objects.
      */
-    public final static Collection<ExtAttrValue> setValues(final BaseElement data,
+    public static Collection<ExtAttrValue> setValues(final BaseElement data,
             final Collection<ExtAttrValue> values, final Map<String,BeanBuilder> builders, final String...skipa) {
         final Logger logger = LoggerFactory.getLogger(SessionBuilder.class);
         final Collection<ExtAttrValue> skipped = new LinkedList<ExtAttrValue>();
@@ -176,7 +145,20 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
                         try {
                             data.setReferenceField(name, bean);
                         } catch (UnknownFieldException e) {
-                            logger.error("Unknown field", e);
+                            String beanText;
+                            if (bean != null) {
+                                StringWriter writer = new StringWriter();
+                                try {
+                                    bean.toXML(writer);
+                                    writer.flush();
+                                    beanText = writer.toString();
+                                } catch (Exception e1) {
+                                    beanText = "(error serializing bean value)";
+                                }
+                            } else {
+                                beanText = "Null value submitted";
+                            }
+                            logger.info("Unknown field [" + name + "]: " + beanText, e);
                         }
                     }
                 } catch (ConversionFailureException e) {
@@ -187,7 +169,7 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
                     try {
                         data.setDataField(name, val.getText());
                     } catch (UnknownFieldException e) {
-                        logger.error("Unknown field", e);
+                        logger.info("Unknown field [" + name + "]: " + val.getText(), e);
                     } catch (IllegalArgumentException e) {
                         logger.info("bad value for " + name, e);
                     }
@@ -196,7 +178,7 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
                     try {
                         data.setDataField(name + "/" + me.getKey(), me.getValue());
                     } catch (UnknownFieldException e) {
-                        logger.error("Unknown field", e);
+                        logger.info("Unknown field [" + name + "/" + me.getKey() + "]: " + me.getValue(), e);
                     } catch (IllegalArgumentException e) {
                         logger.info("bad value for " + name + "/" + me.getKey(), e);
                     }
@@ -207,30 +189,13 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
         return skipped;
     }
 
-    /**
-     * Append messages to the indicated log file.
-     * @param log PrintWriter to which message should be written
-     * @param text Message to write
-     * @return true if text was written
-     */
-    protected final boolean writeLog(final PrintWriter log, final StringBuilder text) {
-        if (text.length() > 0) {
-            log.format("%s at %s\n", this.getClass().getName(), logDateFormat.format(Calendar.getInstance().getTime()));
-            log.println(text);
-            return true;
-        }
-        return false;
-    }
-
 
     /**
      * Reads all the files in the study directory, extract the necessary
      * attributes, translate as needed, and write the session description.
      * @param writer the Writer to which output should be sent
      */
-    private final XnatImagesessiondataBean writeSession(final Writer writer)
-    throws IOException,NoUniqueSessionException {
-        IOException ioexception = null;
+    private XnatImagesessiondataBean writeSession(final Writer writer) throws IOException,NoUniqueSessionException {
         try {
             XnatImagesessiondataBean session = call();
             if (null == session) {
@@ -239,7 +204,7 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
             session.toXML(writer, true);
             return session;
         } catch (IOException e) {
-            throw ioexception = e;
+            throw e;
         } catch (NoUniqueSessionException e) {
             throw e;
         } catch (RuntimeException e) {
@@ -247,11 +212,7 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
         } catch (Exception e) {
             throw new RuntimeException(e);
         } finally {
-            try {
-                writer.close();
-            } catch (IOException e) {
-                throw null == ioexception ? e : ioexception;
-            }
+            writer.close();
         }
     }
 
@@ -261,10 +222,13 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
      */
     public final void run() {
         try {
-            IOException ioexception = null;
             final Writer writer;
             if (null == this.writer) {
-                file.getParentFile().mkdirs();
+                boolean made = file.getParentFile().mkdirs();
+                if (logger.isDebugEnabled()) {
+                    final String path = file.getParentFile().getPath();
+                    logger.debug(made ? "Created " + path : "Found " + path);
+                }
                 final FileOutputStream fos = new FileOutputStream(file);
                 try {
                     logger.trace("locking {}", file);
@@ -281,19 +245,13 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
                 writeSession(writer);
                 logger.info("Wrote session XML for {}: {}", desc, getSessionInfo());
             } catch (IOException e) {
-                throw ioexception = e;
+                throw e;
             } catch (NoUniqueSessionException e) {
                 logger.error(desc + " must contain exactly one session", e);
             } catch (Exception e) {
                 logger.error("Unable to write session XML for " + desc, e);
             } finally {
-                if (null == this.writer) {
-                    try {
-                        writer.close();
-                    } catch (IOException e) {
-                        throw null == ioexception ? e : ioexception;
-                    }
-                }
+                writer.close();
             }
         } catch (IOException e) {
             logger.error(desc + " write failed", e);

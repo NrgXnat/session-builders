@@ -1,5 +1,12 @@
-/**
- * Copyright (c) 2008 Washington University
+/*
+ * org.nrg.ulog.FileMicroLogTest
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2014, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
+ *
+ * Last modified 2/11/14 4:21 PM
  */
 package org.nrg.ulog;
 
@@ -12,10 +19,6 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-/**
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
- *
- */
 public class FileMicroLogTest {
   private final long LINE_SEPARATOR_LEN = System.getProperty("line.separator").length();
   private final File logFile = new File("FileMicroLogTest.log");

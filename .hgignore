@@ -4,3 +4,5 @@ syntax: regexp
 ^.project$
 ^.settings$
 ~$
+^.*\.[ei]ml$
+
