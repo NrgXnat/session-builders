@@ -20,11 +20,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.*;
-import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.Callable;
+import java.util.concurrent.ConcurrentHashMap;
 
-public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessiondataBean> {
+public abstract class SessionBuilder implements Runnable, Callable<XnatImagesessiondataBean> {
 
     private final Logger logger = LoggerFactory.getLogger(SessionBuilder.class);
 
@@ -33,6 +33,7 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
     private final Writer writer;
     private final String desc;
     private boolean isInPrearc = true;
+    private final Map<String, String> _parameters = new ConcurrentHashMap<>();
 
     protected SessionBuilder(final File sessionDir, final String desc, final Writer writer, final File file) {
         this.sessionDir = sessionDir;
@@ -77,8 +78,7 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
         return this;
     }
 
-    public final XnatImagesessiondataBean setPrearchivePath(final XnatImagesessiondataBean session)
-    throws IOException {
+    public final XnatImagesessiondataBean setPrearchivePath(final XnatImagesessiondataBean session) throws IOException {
         if (isInPrearc) {
             session.setPrearchivepath(StringEscapeUtils.escapeXml(sessionDir.getCanonicalPath()));
         }
@@ -86,6 +86,15 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
     }
 
     public final boolean useRelativePaths() { return isInPrearc; }
+
+    public final Map<String, String> getParameters() {
+        return new HashMap<>(_parameters);
+    }
+
+    public final void setParameters(final Map<String, String> parameters) {
+        _parameters.clear();
+        _parameters.putAll(parameters);
+    }
 
     public static <S,V> List<ExtAttrValue> getValues(final AttrAdapter<S,V> adapter,
             final Map<ExtAttrDef<S>,Throwable> failures)
@@ -188,7 +197,6 @@ public abstract class SessionBuilder implements Runnable,Callable<XnatImagesessi
 
         return skipped;
     }
-
 
     /**
      * Reads all the files in the study directory, extract the necessary

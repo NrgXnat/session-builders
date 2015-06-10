@@ -19,16 +19,16 @@
 
     <artifactId>SessionBuilders</artifactId>
 
-    <name>SessionBuilders</name>
-    <url>http://nrg.wustl.edu</url>
+    <name>XNAT Session Builder Framework</name>
+    <description>Provides the framework for implementing classes to build imaging session data objects for XNAT.</description>
 
     <issueManagement>
         <system>JIRA</system>
-        <url>http://issues.xnat.org</url>
+        <url>https://issues.xnat.org</url>
     </issueManagement>
 
     <scm>
-        <url>http://hg.xnat.org/sessionbuilders</url>
+        <url>https://bitbucket.org/nrg/sessionbuilders</url>
     </scm>
 
     <organization>
