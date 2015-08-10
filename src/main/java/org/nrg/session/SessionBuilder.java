@@ -125,9 +125,8 @@ public abstract class SessionBuilder implements Runnable, Callable<XnatImagesess
     }
 
 
-    public static Collection<ExtAttrValue> setValues(final BaseElement data,
-            final Collection<ExtAttrValue> values, final String...skipa) {
-        return setValues(data, values, null, skipa);
+    public static Collection<ExtAttrValue> setValues(final BaseElement data, final Collection<ExtAttrValue> values, final String... skips) {
+        return setValues(data, values, null, skips);
     }
 
     /**
@@ -135,14 +134,13 @@ public abstract class SessionBuilder implements Runnable, Callable<XnatImagesess
      * @param data Bean in which values should be set
      * @param values External attribute values
      * @param builders Map of BeanBuilders to handle sub-beans (null for no builders)
-     * @param skipa Attributes to be skipped; these are usually handled explicitly by the caller
+     * @param skips Attributes to be skipped; these are usually handled explicitly by the caller
      * @return A collection of attribute value objects.
      */
-    public static Collection<ExtAttrValue> setValues(final BaseElement data,
-            final Collection<ExtAttrValue> values, final Map<String,BeanBuilder> builders, final String...skipa) {
+    public static Collection<ExtAttrValue> setValues(final BaseElement data, final Collection<ExtAttrValue> values, final Map<String,BeanBuilder> builders, final String... skips) {
         final Logger logger = LoggerFactory.getLogger(SessionBuilder.class);
-        final Collection<ExtAttrValue> skipped = new LinkedList<ExtAttrValue>();
-        final Set<String> skip = new HashSet<String>(Arrays.asList(skipa == null ? new String[0] : skipa));
+        final Collection<ExtAttrValue> skipped = new LinkedList<>();
+        final Set<String> skip = new HashSet<>(Arrays.asList(skips == null ? new String[0] : skips));
 
         for (final ExtAttrValue val : values) {
             final String name = val.getName();
@@ -167,7 +165,7 @@ public abstract class SessionBuilder implements Runnable, Callable<XnatImagesess
                             } else {
                                 beanText = "Null value submitted";
                             }
-                            logger.info("Unknown field [" + name + "]: " + beanText, e);
+                            logger.info(getUnknownFieldMessage(name, beanText));
                         }
                     }
                 } catch (ConversionFailureException e) {
@@ -178,7 +176,7 @@ public abstract class SessionBuilder implements Runnable, Callable<XnatImagesess
                     try {
                         data.setDataField(name, val.getText());
                     } catch (UnknownFieldException e) {
-                        logger.info("Unknown field [" + name + "]: " + val.getText(), e);
+                        logger.info(getUnknownFieldMessage(name, val.getText()));
                     } catch (IllegalArgumentException e) {
                         logger.info("bad value for " + name, e);
                     }
@@ -187,7 +185,7 @@ public abstract class SessionBuilder implements Runnable, Callable<XnatImagesess
                     try {
                         data.setDataField(name + "/" + me.getKey(), me.getValue());
                     } catch (UnknownFieldException e) {
-                        logger.info("Unknown field [" + name + "/" + me.getKey() + "]: " + me.getValue(), e);
+                        logger.info(getUnknownFieldMessage(name + "/" + me.getKey(), me.getValue()));
                     } catch (IllegalArgumentException e) {
                         logger.info("bad value for " + name + "/" + me.getKey(), e);
                     }
@@ -196,6 +194,10 @@ public abstract class SessionBuilder implements Runnable, Callable<XnatImagesess
         }
 
         return skipped;
+    }
+
+    private static String getUnknownFieldMessage(final String name, final String value) {
+        return "Attempt to set unknown field \"" + name + "\" with the value \"" + value + "\". Note that this doesn't necessarily a problem: some fields are specified for processing or control purposes that aren't recognized at the session object level.";
     }
 
     /**
@@ -211,11 +213,7 @@ public abstract class SessionBuilder implements Runnable, Callable<XnatImagesess
             }
             session.toXML(writer, true);
             return session;
-        } catch (IOException e) {
-            throw e;
-        } catch (NoUniqueSessionException e) {
-            throw e;
-        } catch (RuntimeException e) {
+        } catch (IOException | NoUniqueSessionException | RuntimeException e) {
             throw e;
         } catch (Exception e) {
             throw new RuntimeException(e);
