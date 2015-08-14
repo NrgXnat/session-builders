@@ -197,7 +197,7 @@ public abstract class SessionBuilder implements Runnable, Callable<XnatImagesess
     }
 
     private static String getUnknownFieldMessage(final String name, final String value) {
-        return "Attempt to set unknown field \"" + name + "\" with the value \"" + value + "\". Note that this doesn't necessarily a problem: some fields are specified for processing or control purposes that aren't recognized at the session object level.";
+        return "Attempt to set unknown field \"" + name + "\" with the value \"" + value + "\". Note that this doesn't necessarily indicate a problem: some fields are specified for processing or control purposes that aren't recognized at the session object level.";
     }
 
     /**
