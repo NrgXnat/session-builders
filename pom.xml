@@ -8,7 +8,8 @@
   ~
   ~ Last modified 2/12/14 12:43 PM
   -->
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
@@ -20,7 +21,8 @@
     <artifactId>SessionBuilders</artifactId>
 
     <name>XNAT Session Builder Framework</name>
-    <description>Provides the framework for implementing classes to build imaging session data objects for XNAT.</description>
+    <description>Provides the framework for implementing classes to build imaging session data objects for XNAT.
+    </description>
 
     <issueManagement>
         <system>JIRA</system>
@@ -56,8 +58,18 @@
             <artifactId>ExtAttr</artifactId>
         </dependency>
         <dependency>
+            <groupId>org.nrg.xnat</groupId>
+            <artifactId>xnat-data-models</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.nrg.xnat</groupId>
+                    <artifactId>web</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
             <groupId>org.nrg.xdat</groupId>
-            <artifactId>beans</artifactId>
+            <artifactId>core</artifactId>
         </dependency>
         <dependency>
             <groupId>commons-lang</groupId>
