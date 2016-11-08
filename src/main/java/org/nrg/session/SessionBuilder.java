@@ -1,12 +1,10 @@
 /*
- * org.nrg.session.SessionBuilder
+ * SessionBuilders: org.nrg.session.SessionBuilder
  * XNAT http://www.xnat.org
- * Copyright (c) 2014, Washington University School of Medicine
+ * Copyright (c) 2016, Washington University School of Medicine
  * All Rights Reserved
  *
  * Released under the Simplified BSD.
- *
- * Last modified 2/12/14 1:00 PM
  */
 package org.nrg.session;
 

@@ -1,12 +1,10 @@
 /*
- * org.nrg.io.RelativePathWriter
+ * SessionBuilders: org.nrg.io.RelativePathWriter
  * XNAT http://www.xnat.org
- * Copyright (c) 2014, Washington University School of Medicine
+ * Copyright (c) 2016, Washington University School of Medicine
  * All Rights Reserved
  *
  * Released under the Simplified BSD.
- *
- * Last modified 2/12/14 12:49 PM
  */
 package org.nrg.io;
 
