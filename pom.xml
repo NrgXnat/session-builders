@@ -13,7 +13,7 @@
     <parent>
         <groupId>org.nrg</groupId>
         <artifactId>parent</artifactId>
-        <version>1.7.6.RAD</version>
+        <version>1.7.7-SNAPSHOT</version>
     </parent>
 
     <artifactId>SessionBuilders</artifactId>
