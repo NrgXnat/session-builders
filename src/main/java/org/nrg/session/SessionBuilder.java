@@ -78,7 +78,7 @@ public abstract class SessionBuilder implements Runnable, Callable<XnatImagesess
 
     public final XnatImagesessiondataBean setPrearchivePath(final XnatImagesessiondataBean session) throws IOException {
         if (isInPrearc) {
-            session.setPrearchivepath(StringEscapeUtils.escapeXml(sessionDir.getCanonicalPath()));
+            session.setPrearchivepath(StringEscapeUtils.escapeXml(sessionDir.getAbsolutePath()));
         }
         return session;
     }
