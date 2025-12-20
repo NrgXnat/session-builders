@@ -10,15 +10,32 @@ package org.nrg.session;
 
 import org.apache.commons.lang.StringEscapeUtils;
 import org.nrg.CausedIOException;
-import org.nrg.attr.*;
+import org.nrg.attr.AttrAdapter;
+import org.nrg.attr.ConversionFailureException;
+import org.nrg.attr.ExtAttrDef;
+import org.nrg.attr.ExtAttrException;
+import org.nrg.attr.ExtAttrValue;
 import org.nrg.xdat.bean.XnatImagesessiondataBean;
 import org.nrg.xdat.bean.base.BaseElement;
 import org.nrg.xdat.bean.base.BaseElement.UnknownFieldException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.*;
-import java.util.*;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.io.StringWriter;
+import java.io.Writer;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -98,10 +115,13 @@ public abstract class SessionBuilder implements Runnable, Callable<XnatImagesess
             final Map<ExtAttrDef<S>,Throwable> failures)
             throws IOException {
         try {
-            return adapter.getValues(failures);
+            return adapter.getValues();
         } catch (ExtAttrException e) {
-            if (e.getCause() instanceof IOException) {
-                throw (IOException)e.getCause();
+            if (null != failures) {
+                failures.put(null, e);
+            }
+            if (e.getCause() instanceof IOException ioException) {
+                throw ioException;
             } else {
                 throw new CausedIOException(e);
             }
@@ -112,10 +132,13 @@ public abstract class SessionBuilder implements Runnable, Callable<XnatImagesess
             final Map<S,V> given, final Map<ExtAttrDef<S>,Throwable> failures)
             throws IOException {
         try {
-            return adapter.getValuesGiven(given, failures);
+            return adapter.getValuesGiven(given);
         } catch (ExtAttrException e) {
-            if (e.getCause() instanceof IOException) {
-                throw (IOException)e.getCause();
+            if (null != failures) {
+                failures.put(null, e);
+            }
+            if (e.getCause() instanceof IOException ioException) {
+                throw ioException;
             } else {
                 throw new CausedIOException(e);
             }
