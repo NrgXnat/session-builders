@@ -15,57 +15,60 @@ import java.util.Iterator;
 
 public final class SubMicroLog implements MicroLog {
     private final class Message {
-	final String s;
-	final Throwable t;
+        final String s;
+        final Throwable t;
 
-	Message(final String s, final Throwable t) { this.s = s; this.t = t; }
+        Message(final String s, final Throwable t) { this.s = s; this.t = t; }
 
-	Message(final String s) { this(s, null); }
+        Message(final String s) { this(s, null); }
 
-	void logTo(final MicroLog log) throws IOException {
-	    if (null != log) {
-		if (null == t) {
-		    log.log(s);
-		} else {
-		    log.log(s, t);
-		}
-	    }
-	}
+        void logTo(final MicroLog log) throws IOException {
+            if (null != log) {
+                if (null == t) {
+                    log.log(s);
+                } else {
+                    log.log(s, t);
+                }
+            }
+        }
     }
 
     private final Collection<Message> messages = new ArrayList<Message>();
     private final MicroLog log;
 
     public SubMicroLog(final MicroLog log) {
-	this.log = log;
+        this.log = log;
     }
 
-    /*
-     * (non-Javadoc)
-     * @see java.io.Closeable#close()
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public void close() throws IOException {
-	for (final Iterator<Message> i = messages.iterator(); i.hasNext(); i.remove()) {
-	    i.next().logTo(log);
-	}
+        for (final Iterator<Message> i = messages.iterator(); i.hasNext(); i.remove()) {
+            i.next().logTo(log);
+        }
     }
 
-    /* (non-Javadoc)
-     * @see org.nrg.ulog.MicroLog#hasMessages()
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public boolean hasMessages() {
-	return !messages.isEmpty();
+        return !messages.isEmpty();
     }
 
-    /* (non-Javadoc)
-     * @see org.nrg.ulog.MicroLog#log(java.lang.String)
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public void log(final String s) { messages.add(new Message(s)); }
 
-    /* (non-Javadoc)
-     * @see org.nrg.ulog.MicroLog#log(java.lang.String, java.lang.Throwable)
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public void log(final String s, final Throwable t) {
-	messages.add(new Message(s, t));
+        messages.add(new Message(s, t));
     }
 }

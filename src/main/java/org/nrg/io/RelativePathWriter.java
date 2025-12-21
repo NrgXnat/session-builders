@@ -41,24 +41,24 @@ public final class RelativePathWriter extends Writer implements RelativePathItem
         writer = new FileWriter(out);
     }
 
-    /* (non-Javadoc)
-     * @see java.io.Writer#close()
+    /**
+     * {@inheritDoc}
      */
     @Override
     public void close() throws IOException {
         writer.close();
     }
 
-    /* (non-Javadoc)
-     * @see java.io.Writer#flush()
+    /**
+     * {@inheritDoc}
      */
     @Override
     public void flush() throws IOException {
         writer.flush();
     }
 
-    /* (non-Javadoc)
-     * @see java.io.Writer#write(char[], int, int)
+    /**
+     * {@inheritDoc}
      */
     @Override
     public void write(char[] cbuf, int off, int len) throws IOException {
@@ -69,9 +69,10 @@ public final class RelativePathWriter extends Writer implements RelativePathItem
         return fullPath;
     }
 
-    /* (non-Javadoc)
-     * @see org.nrg.session.RelativePathItem#getRelativePath()
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public String getRelativePath() {
         return relativePath;
     }

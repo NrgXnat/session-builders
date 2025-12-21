@@ -15,5 +15,11 @@ import org.nrg.attr.ExtAttrValue;
 import org.nrg.xdat.bean.base.BaseElement;
 
 public interface BeanBuilder {
+  /**
+   * Builds a collection of XDAT bean elements from the provided external attribute value.
+   * @param value the external attribute value to convert
+   * @return collection of beans constructed from the attribute value
+   * @throws ConversionFailureException if the value cannot be converted to beans
+   */
   Collection<? extends BaseElement> buildBeans(ExtAttrValue value) throws ConversionFailureException;
 }

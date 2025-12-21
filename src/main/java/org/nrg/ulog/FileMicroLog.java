@@ -24,18 +24,19 @@ public final class FileMicroLog implements MicroLog {
     }
 
 
-    /*
-     * (non-Javadoc)
-     * @see java.io.Closeable#close()
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public void close() {
 	if (null != writer) { writer.close(); }
 	writer = null;
     }
 
-    /* (non-Javadoc)
-     * @see org.nrg.ulog.MicroLog#hasMessages()
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public boolean hasMessages() { return null != writer; }
 
 
@@ -45,18 +46,19 @@ public final class FileMicroLog implements MicroLog {
 	}
     }
 
-    /* (non-Javadoc)
-     * @see org.nrg.ulog.MicroLog#log(java.lang.String)
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public void log(final String s) throws IOException {
 	checkWriter();
 	writer.println(s);
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.ulog.MicroLog#log(java.lang.String, java.lang.Throwable)
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public void log(final String s, final Throwable t) throws IOException {
 	checkWriter();
 	writer.print(s);

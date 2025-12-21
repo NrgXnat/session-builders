@@ -9,5 +9,9 @@
 package org.nrg.io;
 
 public interface RelativePathItem {
+  /**
+   * Gets the path of this item relative to a root directory.
+   * @return the relative path as a string
+   */
   public String getRelativePath();
 }

@@ -21,10 +21,10 @@ public abstract class AbstractRelativePathWriterFactory implements
     this.format = format;
   }
   
-  /*
-   * (non-Javadoc)
-   * @see org.nrg.io.RelativePathWriterFactory#getWriter(java.io.File, java.lang.Object[])
+  /**
+   * {@inheritDoc}
    */
+  @Override
   public final RelativePathWriter getWriter(final File relativeDir, final Object...nameargs)
   throws IOException {
     final String name = format.formatted(nameargs);
@@ -37,10 +37,10 @@ public abstract class AbstractRelativePathWriterFactory implements
     return new RelativePathWriter(root, item);
   }
   
-  /*
-   * (non-Javadoc)
-   * @see org.nrg.io.RelativePathWriterFactory#getWriter(java.lang.Object[])
+  /**
+   * {@inheritDoc}
    */
+  @Override
   public final RelativePathWriter getWriter(final Object...nameargs)
   throws IOException {
     return getWriter(null, nameargs);

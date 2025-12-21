@@ -18,9 +18,10 @@ public final class FileMicroLogFactory implements MicroLogFactory {
     this.dir = dir;
   }
   
-  /* (non-Javadoc)
-   * @see org.nrg.ulog.MicroLogFactory#getLog(java.lang.String)
+  /**
+   * {@inheritDoc}
    */
+  @Override
   public MicroLog getLog(String label) throws IOException {
     if (null == dir) {
       return new FileMicroLog(new File(label));

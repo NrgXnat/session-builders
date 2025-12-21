@@ -86,6 +86,11 @@ public abstract class SessionBuilder implements Runnable, Callable<XnatImagesess
         }
     }
 
+    /**
+     * Gets a human-readable description of the session being built.
+     * Typically includes information about the number of scans, files, or other relevant details.
+     * @return descriptive information about the session
+     */
     public abstract String getSessionInfo();
 
     public final SessionBuilder setIsInPrearchive(boolean isInPrearchive) {
@@ -244,9 +249,10 @@ public abstract class SessionBuilder implements Runnable, Callable<XnatImagesess
     }
 
 
-    /* (non-Javadoc)
-     * @see java.lang.Runnable#run()
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public final void run() {
         try {
             final Writer writer;
