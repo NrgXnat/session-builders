@@ -12,7 +12,13 @@ import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
 
-
+/**
+ * A micro-logger that writes messages to a file.
+ * <p>
+ * This logger lazily creates a PrintWriter when the first message is logged.
+ * The writer is created in an unsynchronized manner, so this class is not thread-safe.
+ * </p>
+ */
 public final class FileMicroLog implements MicroLog {
     private final File f;
     private final String path;
@@ -67,6 +73,11 @@ public final class FileMicroLog implements MicroLog {
 	writer.println();
     }
 
+    /**
+     * Returns the file path of this logger.
+     *
+     * @return the absolute file path where messages are logged
+     */
     public String toString() {
 	return path;
     }

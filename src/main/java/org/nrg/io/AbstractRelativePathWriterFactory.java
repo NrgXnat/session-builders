@@ -11,6 +11,13 @@ package org.nrg.io;
 import java.io.File;
 import java.io.IOException;
 
+/**
+ * Abstract base class for factories that create relative path writers.
+ * <p>
+ * This factory creates writers for files whose paths are specified relative to a root directory.
+ * File names are generated from a format string and variable arguments.
+ * </p>
+ */
 public abstract class AbstractRelativePathWriterFactory implements
     RelativePathWriterFactory {
   private final File root;

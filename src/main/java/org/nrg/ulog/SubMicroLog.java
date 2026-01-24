@@ -13,6 +13,14 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 
+/**
+ * A micro-logger that buffers messages in memory and writes them to a parent logger on close.
+ * <p>
+ * This logger collects log messages without immediately writing them, allowing operations
+ * to log information that may or may not be needed depending on outcome. When closed, all
+ * buffered messages are written to the parent logger in order, then the buffer is cleared.
+ * </p>
+ */
 public final class SubMicroLog implements MicroLog {
     private final class Message {
         final String s;
